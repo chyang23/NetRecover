@@ -33,9 +33,11 @@ glasso_cd <- function(X, lambda,
     stop("lambda must be a positive scalar.")
   }
 
-  if (any(!is.finite(c(tol, inner_tol))) ||
+  if (length(tol) != 1 || length(inner_tol) != 1 ||
+      !is.numeric(tol) || !is.numeric(inner_tol) ||
+      any(!is.finite(c(tol, inner_tol))) ||
       tol <= 0 || inner_tol <= 0) {
-    stop("Tolerances must be positive.")
+    stop("Tolerances must be positive numeric scalars.")
   }
 
   if (any(!is.finite(c(maxit, inner_maxit))) ||
@@ -58,10 +60,6 @@ glasso_cd <- function(X, lambda,
     stop("X cannot contain constant columns.")
   }
 
-  # Soft-thresholding
-  softthresh <- function(z, lambda) {
-    sign(z) * pmax(abs(z) - lambda, 0)
-  }
 
   S_off <- S
   diag(S_off) <- 0
@@ -90,32 +88,11 @@ glasso_cd <- function(X, lambda,
       W11 <- W[idx, idx, drop = FALSE]
       s12 <- S[idx, j]
 
-      beta <- rep(0, p - 1)
-      r <- as.vector(s12 - W11 %*% beta)
+      # Inner LASSO coordinate descent (C++)
+      beta <- lasso_cd_cpp(
+        W11, s12, lambda, inner_tol, inner_maxit
+      )
 
-      # Inner LASSO coordinate descent
-      for (inner in seq_len(inner_maxit)) {
-
-        max_change <- 0
-
-        for (k in seq_len(p - 1)) {
-
-          z <- r[k] + W11[k, k] * beta[k]
-
-          beta_new <- softthresh(z, lambda) / W11[k, k]
-
-          delta <- beta_new - beta[k]
-          beta[k] <- beta_new
-
-          r <- r - W11[, k] * delta
-
-          max_change <- max(max_change, abs(delta))
-        }
-
-        if (max_change < inner_tol) {
-          break
-        }
-      }
 
       # Update covariance matrix
       w12 <- as.vector(W11 %*% beta)
