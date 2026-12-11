@@ -2,14 +2,13 @@
 % Please edit documentation in R/NetRecover-package.R
 \docType{package}
 \name{NetRecover-package}
+\alias{NetRecover}
 \alias{NetRecover-package}
 \title{NetRecover: Gaussian Graphical Model Estimation}
 \description{
 NetRecover provides tools for simulating Gaussian graphical models,
 estimating sparse precision matrices using Graphical LASSO,
 evaluating network recovery, and visualizing estimated networks.
-
-NetRecover Provides tools for simulating Gaussian graphical models, estimating sparse precision matrices using graphical lasso, and evaluating network recovery performance through repeated simulations. The evaluation includes computing performance metrics such as true positive rate, false positive rate, and false discovery rate, as well as visualizing estimated networks.
 }
 \details{
 The Graphical LASSO algorithm uses block coordinate descent,
