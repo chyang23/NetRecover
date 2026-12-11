@@ -4,3 +4,6 @@
 .Ruserdata
 src/*.o
 src/*.so
+inst/doc
+/doc/
+/Meta/

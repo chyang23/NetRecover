@@ -1,0 +1,457 @@
+---
+title: "Getting started with NetRecover"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with NetRecover}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(NetRecover)
+```
+
+
+# 1. Introduction
+NetRecover is an R package for estimating sparse precision matrix
+using the Graphical LASSO algorithm in Gaussian graphical model.
+
+The package provides functions for:
+
+- Generating simulated Gaussian data from scale-free networks.
+- Estimating sparse precision matrices using Graphical LASSO.
+- Evaluating estimated networks against known ground truth.
+- Visualizing network structures.
+- Conducting repeated simulation studies under different
+  regularization/penalty parameters.
+- Visualizing simulation performance.
+
+In a Gaussian graphical model(GGM), the precision matrix is the
+inverse of the covariance matrix:
+
+$$
+\Psi = \Sigma^{-1}.
+$$
+
+For multivariate Gaussian random variables, a zero
+off-diagonal entry in the precision matrix indicates
+conditional independence between the corresponding variables:
+
+$$
+\psi_{ij} = 0
+\iff
+X_i \perp X_j \mid X_{-(i,j)}.
+$$
+
+Therefore, estimating a sparse precision matrix allows us
+to recover the conditional independence structure among
+variables.
+
+NetRecover uses Graphical LASSO to solve the penalized
+Gaussian likelihood problem:
+
+$$
+\widehat{\Psi}
+=
+\arg\min_{\Psi \succ 0}
+\left\{
+-\log\det(\Psi)
++\operatorname{tr}(S\Psi)
++\lambda\sum_{i\ne j}|\psi_{ij}|
+\right\},
+$$
+where $S$ is the sample covariance matrix and $\lambda > 0$
+controls the strength of regularization.
+
+A larger value of $\lambda$ generally encourages a sparser
+estimated network.
+
+
+# 2. Simulating Data
+
+We first generate simulated data using the `simdata()`
+function.
+
+The function generates a scale-free network, constructs
+a positive definite precision matrix, and simulates
+multivariate Gaussian observations.
+
+A scale-free network is characterized by a heterogeneous
+degree distribution, where some nodes(genes) act as hubs and
+have substantially more connections than others.
+
+We generate a network with 30 variables(genes) and 50 observations.
+
+```{r simulate_data}
+set.seed(123)
+sim <- simdata(n = 50, p = 30)
+```
+
+The function returns a list containing four components:
+
+- `X`: Simulated observations.
+- `A_true`: True adjacency matrix.
+- `Omega_true`: True precision matrix.
+- `Sigma_true`: True covariance matrix.
+
+We can check their dimensions:
+
+```{r}
+dim(sim$X)
+dim(sim$A_true)
+dim(sim$Omega_true)
+dim(sim$Sigma_true)
+```
+Here, `X` is an $n \times p$ matrix, where rows represent
+observations and columns represent variables.
+
+The adjacency matrix describes the true network structure.
+
+For an undirected network, the adjacency matrix is
+symmetric and has a zero diagonal.
+
+
+We can count the number of true edges:
+
+```{r}
+sum(sim$A_true[upper.tri(sim$A_true)])
+```
+
+Only the upper triangular part is used because an
+undirected edge appears twice in the adjacency matrix.
+
+# 3. Estimating the Network with Graphical LASSO
+
+Next, we estimate the precision matrix using the
+`glasso_cd()` function.
+
+The function implements Graphical LASSO using outer block
+coordinate descent and an inner LASSO coordinate descent
+solver implemented with RcppArmadillo.
+
+```{r}
+fit <- glasso_cd(
+  X = sim$X,
+  lambda = 0.3,
+  tol = 1e-6,
+  inner_tol = 1e-8,
+  maxit = 100,
+  inner_maxit = 1000
+)
+```
+
+
+The function returns:
+
+- `Omega_hat`: Estimated precision matrix.
+- `Sigma_hat`: Estimated covariance matrix.
+- `A_hat`: Estimated adjacency matrix.
+- `niter`: Number of outer iterations.
+- `converged`: Convergence indicator.
+
+The reason we keeps the three matrices is for the users'
+convenience since they are calculated at last, not repeatedly.
+
+We first check whether the algorithm converged:
+
+```{r}
+fit$converged
+fit$niter
+```
+
+If `converged` is `TRUE`, the algorithm satisfied the
+specified outer convergence criterion.
+
+Otherwise, it reached the maximum number of outer
+iterations without satisfying that criterion.
+
+Next, we inspect the estimated precision matrix:
+
+```{r}
+dim(fit$Omega_hat)
+
+round(fit$Omega_hat[1:5, 1:5], 3)
+```
+
+The estimated adjacency matrix indicates which edges
+were selected:
+
+```{r}
+fit$A_hat[1:5, 1:5]
+```
+
+We can calculate the number of estimated edges:
+
+```{r}
+sum(fit$A_hat[upper.tri(fit$A_hat)])
+```
+
+
+The regularization parameter influences network sparsity.
+
+Larger values generally lead to fewer selected edges,
+while smaller values allow more connections.
+
+
+# 4. Evaluating Network Recovery
+
+In a simulation study, the true precision matrix is known.
+
+Therefore, we can evaluate the estimated network against
+the ground truth using `eval_graph()`.
+
+```{r}
+evaluation <- eval_graph(
+  Omega_hat = fit$Omega_hat,
+  Omega_true = sim$Omega_true,
+  threshold = 1e-6
+)
+
+print(evaluation)
+```
+
+The evaluation function reports several performance metrics.
+
+## True Positive Rate
+
+The True Positive Rate measures the proportion of true
+edges that are correctly identified.
+
+$$
+TPR = \frac{TP}{TP+FN}.
+$$
+
+A larger TPR indicates that more true edges are recovered.
+
+## False Positive Rate
+
+The False Positive Rate measures the proportion of true
+non-edges that are incorrectly selected.
+
+$$
+FPR = \frac{FP}{FP+TN}.
+$$
+
+A smaller FPR indicates fewer false connections among
+the true non-edges.
+
+
+## False Discovery Proportion
+
+The False Discovery Proportion measures the proportion
+of selected edges that are false positives.
+
+$$
+FDP = \frac{FP}{TP+FP}.
+$$
+
+A smaller FDP indicates greater precision among the
+selected edges.
+
+The expected FDP across repeated experiments is the
+False Discovery Rate (FDR).
+
+
+# 5. Visualizing Network Structures
+
+NetRecover provides the `plot_network()` function
+to visualize adjacency matrices.
+
+It accepts either a single adjacency matrix or a list
+of adjacency matrices.
+
+We first visualize the ground-truth network:
+
+```{r}
+plot_network(
+  data = sim$A_true,
+  title = "Ground Truth Network"
+)
+```
+
+
+Next, we compare the true and estimated networks:
+
+```{r}
+plot_network(
+  data = list(sim$A_true, fit$A_hat),
+  title = c("Ground Truth", "Estimated Network")
+)
+```
+
+Each node represents a variable, and each edge represents
+a conditional dependence relationship.
+
+Comparing the plots provides a visual assessment of
+network recovery.
+
+However, visual similarity alone is not sufficient for
+quantitative evaluation. The metrics from `eval_graph()`
+provide a more systematic assessment.
+
+
+# 6. Repeated Simulation Study
+
+A single simulation may not adequately represent
+the performance of an estimation procedure.
+
+Therefore, NetRecover provides `run_sim()` for repeated
+simulation studies.
+
+The function generates a fixed underlying network
+structure and repeatedly simulates new observations
+from the corresponding covariance matrix.
+
+For each replication, Graphical LASSO is fitted
+using different regularization parameters.
+
+We consider the following values:
+
+$$
+\lambda \in \{0.1, 0.3, 0.5, 1, 2, 5\}.
+$$
+
+For demonstration purposes, we use five repetitions
+to keep the vignette computationally inexpensive.
+
+```{r}
+set.seed(123)
+
+sim_results <- run_sim(
+  n = 30,
+  p = 20,
+  lambda_seq = c(0.1, 0.3, 0.5, 1, 2, 5),
+  n_sim = 5
+)
+```
+
+
+For a more comprehensive simulation study, the number
+of repetitions can be increased, for example to 100.
+
+The function returns simulation results, including
+a summary of performance metrics for each lambda.
+
+```{r simulation-summary}
+sim_results$summary
+```
+
+
+These summaries allow us to investigate how the
+regularization parameter influences network recovery.
+
+# 7. Visualizing Simulation Performance
+
+NetRecover also provides `plot_sim_results()` to
+visualize mean performance metrics across different
+regularization parameters.
+
+The function takes the output of `run_sim()` and
+a selected performance metric.
+
+## True Positive Rate
+
+```{r}
+plot_sim_results(
+  sim_results,
+  metric = "TPR"
+)
+```
+
+The TPR plot shows how the proportion of correctly
+recovered edges changes with lambda.
+
+## False Positive Rate
+
+```{r}
+plot_sim_results(
+  sim_results,
+  metric = "FPR"
+)
+```
+
+The FPR plot shows how the proportion of incorrectly
+selected non-edges changes with lambda.
+
+## False Discovery Proportion
+
+```{r plot-fdp}
+plot_sim_results(
+  sim_results,
+  metric = "FDP"
+)
+```
+
+The average FDP across independent simulation
+replications provides a Monte Carlo estimate of FDR.
+
+Together, these plots help users compare edge
+selection performance and numerical estimation accuracy.
+
+# 8. Applying NetRecover to Observed Data
+
+In practical applications, the true network structure
+is generally unknown.
+
+Users may only have an observed data matrix with
+$n$ observations and $p$ variables.
+
+NetRecover can estimate a network directly from
+this data matrix.
+
+For illustration, we treat the previously generated
+observations as though they were an observed dataset,
+without using the known ground truth.
+
+```{r}
+X_obs <- sim$X
+
+fit_obs <- glasso_cd(
+  X = X_obs,
+  lambda = 4
+)
+
+plot_network(
+  data = fit_obs$A_hat,
+  title = "Estimated Network from Observations"
+)
+```
+
+Only the estimated adjacency matrix is required
+for visualization.
+
+Since the true network is unknown in a real-data
+application, the recovery metrics requiring ground
+truth cannot be directly calculated.
+
+Users should also consider data pre-processing,
+the Gaussian modeling assumption, and the choice
+of lambda before interpreting estimated connections.
+
+# 9. Summary
+
+This vignette demonstrates the main workflow of
+the NetRecover package:
+
+1. Generate simulated data using `simdata()`.
+2. Estimate a sparse precision matrix using `glasso_cd()`.
+3. Evaluate network recovery using `eval_graph()`.
+4. Visualize network structures using `plot_network()`.
+5. Conduct repeated simulations using `run_sim()`.
+6. Visualize performance using `plot_sim_results()`.
+
+NetRecover provides a unified workflow for studying
+Gaussian graphical models through simulation,
+network estimation, evaluation, and visualization.
+
+The package can also be applied to observed datasets,
+where the estimated precision matrix and adjacency
+matrix provide information about conditional dependence
+relationships among variables.
