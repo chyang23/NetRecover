@@ -16,44 +16,31 @@ plot_network <- function(data, title = "Network") {
     stop("Number of titles must match number of networks.")
   }
 
+  # Convert adjacency matrix to graph
+  graphs <- lapply(data, function(A) {
+     igraph::graph_from_adjacency_matrix(
+    A, mode = "undirected", diag = FALSE
+  ) } )
+
+  shared_layout <- igraph::layout_with_fr(graphs[[1]])
+
   # Set plotting layout
   old_par <- graphics::par(no.readonly = TRUE)
-  on.exit(graphics::par(old_par))
+  on.exit(graphics::par(old_par), add = TRUE)
 
   graphics::par(mfrow = c(1, length(data)))
 
-  graphs <- vector("list", length(data))
+  # Plot all graphs with the same coordinates
+  for (i in seq_along(graphs)) {
 
-  for (i in seq_along(data)) {
-
-    A <- as.matrix(data[[i]])
-
-    # Check input
-    if (!is.numeric(A) ||
-        nrow(A) != ncol(A) ||
-        any(!is.finite(A)) ||
-        any(!A %in% c(0, 1)) ||
-        !isTRUE(all.equal(A, t(A))) ||
-        any(diag(A) != 0)) {
-      stop("Each adjacency matrix must be symmetric, binary, and have zero diagonal.")
-    }
-
-    # Convert adjacency matrix to graph
-    g <- igraph::graph_from_adjacency_matrix(
-      A, mode = "undirected", diag = FALSE
-    )
-
-    # Plot network
-    plot(
-      g,
-      vertex.size = 6,
+    igraph::plot.igraph(
+      graphs[[i]],
+      layout = shared_layout,
+      main = if (length(title) >= i) title[i] else "Network",
+      vertex.size = 7,
       vertex.label = NA,
-      vertex.color = "skyblue",
-      edge.color = "gray70",
-      main = title[i]
+      edge.arrow.size = 0
     )
-
-    graphs[[i]] <- g
   }
 
   invisible(graphs)
