@@ -68,7 +68,7 @@ run_sim <- function(n, p, lambda_seq, n_sim = 100) {
     "TPR", "FPR", "FDP", "Frobenius"
   )
 
-  summary_results <- aggregate(
+  summary_results <- stats::aggregate(
     raw_results[, metrics],
     by = list(lambda = raw_results$lambda),
     FUN = mean

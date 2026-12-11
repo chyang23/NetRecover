@@ -30,7 +30,7 @@ simdata <- function(n, p) {
 
   n_edges <- length(selected)
 
-  Omega[selected] <- runif(n_edges, 0.5, 1) *
+  Omega[selected] <- stats::runif(n_edges, 0.5, 1) *
     sample(c(-1, 1), n_edges, replace = TRUE)
 
   Omega <- Omega + t(Omega)
