@@ -11,6 +11,9 @@ plot_network(data, title = "Network")
 
 \item{title}{A title or a vector of plot titles.}
 }
+\value{
+The network graph.
+}
 \description{
 Plot Network Graphs
 }

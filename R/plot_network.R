@@ -2,7 +2,7 @@
 #'
 #' @param data An adjacency matrix or a list of adjacency matrices.
 #' @param title A title or a vector of plot titles.
-#' @return
+#' @return The network graph.
 #' @export
 
 plot_network <- function(data, title = "Network") {
