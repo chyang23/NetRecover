@@ -2,8 +2,9 @@
 % Please edit documentation in R/glasso_cd.R
 \name{glasso_cd}
 \alias{glasso_cd}
-\title{Graphical LASSO Using Coordinate Descent; the function is
-not finished yet}
+\title{Graphical LASSO Using Coordinate Descent
+Estimate a sparse precision matrix using Graphical LASSO
+with an RcppArmadillo implementation of inner coordinate descent.}
 \usage{
 glasso_cd(
   X,
@@ -14,7 +15,28 @@ glasso_cd(
   inner_maxit = 1000
 )
 }
+\arguments{
+\item{X}{numeric data matrix or data frame with rows = samples,
+cols = variables(genes).}
+
+\item{lambda}{Positive L1 regularization parameter.}
+
+\item{tol}{Convergence tolerance for outer coordinate descent.}
+
+\item{inner_tol}{Convergence tolerance for inner coordinate descent.}
+
+\item{maxit}{Maximum number of outer iterations. Default = 100.}
+
+\item{inner_maxit}{Maximum number of inner iterations. Default = 1000.}
+}
+\value{
+A list containing estimated precision matrix (Omega_hat),
+  estimated covariance matrix (Sigma_hat), estimated adjacency
+  matrix (A_hat), number of outer iterations (niter),
+  and convergence status (converged).
+}
 \description{
-Graphical LASSO Using Coordinate Descent; the function is
-not finished yet
+Graphical LASSO Using Coordinate Descent
+Estimate a sparse precision matrix using Graphical LASSO
+with an RcppArmadillo implementation of inner coordinate descent.
 }

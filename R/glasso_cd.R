@@ -1,14 +1,19 @@
-#' Graphical LASSO Using Coordinate Descent; the function is
-#' not finished yet
+#' Graphical LASSO Using Coordinate Descent
+#' Estimate a sparse precision matrix using Graphical LASSO
+#' with an RcppArmadillo implementation of inner coordinate descent.
 
-#' @param X
-#' @param lambda
-#' @param tol
-#' @param inner_tol
-#' @param maxit
-#' @param inner_maxit
+#' @param X numeric data matrix or data frame with rows = samples,
+#' cols = variables(genes).
+#' @param lambda Positive L1 regularization parameter.
+#' @param tol Convergence tolerance for outer coordinate descent.
+#' @param inner_tol Convergence tolerance for inner coordinate descent.
+#' @param maxit Maximum number of outer iterations. Default = 100.
+#' @param inner_maxit Maximum number of inner iterations. Default = 1000.
 #'
-#' @return
+#' @return A list containing estimated precision matrix (Omega_hat),
+#'   estimated covariance matrix (Sigma_hat), estimated adjacency
+#'   matrix (A_hat), number of outer iterations (niter),
+#'   and convergence status (converged).
 #' @export
 
 
