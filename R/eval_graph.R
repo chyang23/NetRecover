@@ -8,7 +8,7 @@
 #' @param threshold Numerical threshold for edge selection.
 #'
 #' @return A data frame containing the number of selected
-#' edges, TP, FP, FN, TN, TPR, FPR, FDP, and Frobenius error.
+#' edges, TP, FP, FN, TN, TPR, FPR, FDP.
 #'
 #' @export
 
@@ -49,9 +49,6 @@ eval_graph <- function(Omega_hat, Omega_true,
     FP / (TP + FP)
   }
 
-  # thinking if this one is needed
-  #Frobenius <- sqrt(sum((Omega_hat - Omega_true)^2))
-
 
   return(data.frame(
     Selected = TP + FP,
@@ -61,7 +58,6 @@ eval_graph <- function(Omega_hat, Omega_true,
     TN = TN,
     TPR = TPR,
     FPR = FPR,
-    FDP = FDP,
-    #Frobenius = Frobenius
+    FDP = FDP
   ))
 }
