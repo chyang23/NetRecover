@@ -17,3 +17,13 @@ The network graph.
 \description{
 Plot Network Graphs
 }
+\examples{
+set.seed(123)
+sim <- simdata(n = 30, p = 10)
+fit <- glasso_cd(sim$X, lambda = 0.3)
+plot_network(
+  data = list(sim$A_true, fit$A_hat),
+  title = c("True Network", "Estimated Network")
+)
+
+}

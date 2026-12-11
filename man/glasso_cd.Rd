@@ -40,3 +40,11 @@ Graphical LASSO Using Coordinate Descent
 Estimate a sparse precision matrix using Graphical LASSO
 with an RcppArmadillo implementation of inner coordinate descent.
 }
+\examples{
+set.seed(123)
+sim <- simdata(n = 30, p = 10)
+fit <- glasso_cd(sim$X, lambda = 0.3)
+fit$converged
+fit$Omega_hat
+
+}

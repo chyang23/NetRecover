@@ -18,3 +18,10 @@ A list containing the simulated data, true adjacency
 \description{
 Generate Gaussian data from a scale-free network
 }
+\examples{
+set.seed(123)
+sim <- simdata(n = 30, p = 10)
+dim(sim$X)
+sim$A_true
+
+}

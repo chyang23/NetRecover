@@ -4,6 +4,17 @@
 #' @param metric Performance metric to plot: TPR, FPR, FDP, etc.
 #'
 #' @return Invisibly returns the simulation summary data frame.
+#'
+#' @examples
+#' set.seed(123)
+#' results <- run_sim(
+#'   n = 30,
+#'   p = 10,
+#'   lambda_seq = c(0.1, 0.3, 0.5),
+#'   n_sim = 3
+#' )
+#' plot_sim_results(results, metric = "TPR")
+#'
 #' @export
 
 plot_sim_results <- function(results, metric = "TPR") {

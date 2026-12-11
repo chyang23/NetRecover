@@ -14,8 +14,16 @@
 #'   estimated covariance matrix (Sigma_hat), estimated adjacency
 #'   matrix (A_hat), number of outer iterations (niter),
 #'   and convergence status (converged).
+#'
+#' @examples
+#' set.seed(123)
+#' sim <- simdata(n = 30, p = 10)
+#' fit <- glasso_cd(sim$X, lambda = 0.3)
+#' fit$converged
+#' fit$Omega_hat
+#'
 #' @export
-
+#'
 
 glasso_cd <- function(X, lambda,
                       tol = 1e-6,

@@ -7,6 +7,13 @@
 #'
 #' @return A list containing the simulated data, true adjacency
 #'   matrix, true precision matrix, and true covariance matrix.
+#'
+#' @examples
+#' set.seed(123)
+#' sim <- simdata(n = 30, p = 10)
+#' dim(sim$X)
+#' sim$A_true
+#'
 #' @export
 #'
 simdata <- function(n, p) {

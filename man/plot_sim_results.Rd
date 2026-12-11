@@ -17,3 +17,14 @@ Invisibly returns the simulation summary data frame.
 \description{
 Plot Simulation Results
 }
+\examples{
+set.seed(123)
+results <- run_sim(
+  n = 30,
+  p = 10,
+  lambda_seq = c(0.1, 0.3, 0.5),
+  n_sim = 3
+)
+plot_sim_results(results, metric = "TPR")
+
+}

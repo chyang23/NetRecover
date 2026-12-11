@@ -10,8 +10,19 @@
 #'
 #' @return A list containing raw simulation results,
 #'   summary statistics, and the true network.
+#'
+#' @examples
+#' set.seed(123)
+#' results <- run_sim(
+#'   n = 30,
+#'   p = 10,
+#'   lambda_seq = c(0.1, 0.3, 0.5),
+#'   n_sim = 3
+#' )
+#' results$summary
+#'
 #' @export
-
+#'
 run_sim <- function(n, p, lambda_seq, n_sim = 100) {
 
 

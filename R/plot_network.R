@@ -3,8 +3,19 @@
 #' @param data An adjacency matrix or a list of adjacency matrices.
 #' @param title A title or a vector of plot titles.
 #' @return The network graph.
+#'
+#' @examples
+#' set.seed(123)
+#' sim <- simdata(n = 30, p = 10)
+#' fit <- glasso_cd(sim$X, lambda = 0.3)
+#' plot_network(
+#'   data = list(sim$A_true, fit$A_hat),
+#'   title = c("True Network", "Estimated Network")
+#' )
+#'
 #' @export
-
+#'
+#'
 plot_network <- function(data, title = "Network") {
 
   # Convert a single matrix to a list
