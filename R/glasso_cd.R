@@ -52,25 +52,28 @@ glasso_cd <- function(X, lambda,
     stop("Iteration limits must be positive integers.")
   }
 
+  # number of rows and cols
   n <- nrow(X)
   p <- ncol(X)
 
 
-
+  # centering the data
   X_centered <- scale(X, center = TRUE, scale = FALSE)
 
+  # calculate the sample cov
   S <- crossprod(X_centered) / n
 
+  # check
   if (any(diag(S) <= 0)) {
     stop("X cannot contain constant columns.")
   }
 
-
+  # find the largest abs off-diagonal s
   S_off <- S
   diag(S_off) <- 0
-
   max_off <- max(abs(S_off))
 
+  # initialize W as a pd, dual-feasible matrix.
   alpha <- if (max_off == 0) {
     1
   } else {
