@@ -17,10 +17,10 @@ plot_network <- function(data, title = "Network") {
   }
 
   # Set plotting layout
-  old_par <- par(no.readonly = TRUE)
-  on.exit(par(old_par))
+  old_par <- graphics::par(no.readonly = TRUE)
+  on.exit(graphics::par(old_par))
 
-  par(mfrow = c(1, length(data)))
+  graphics::par(mfrow = c(1, length(data)))
 
   graphs <- vector("list", length(data))
 

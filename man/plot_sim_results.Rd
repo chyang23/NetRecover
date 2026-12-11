@@ -12,7 +12,7 @@ plot_sim_results(results, metric = "TPR")
 \item{metric}{Performance metric to plot: TPR, FPR, FDP, etc.}
 }
 \value{
-the simulation result plot over a number of replication.
+Invisibly returns the simulation summary data frame.
 }
 \description{
 Plot Simulation Results
