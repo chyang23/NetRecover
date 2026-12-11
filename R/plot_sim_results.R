@@ -3,7 +3,7 @@
 #' @param results Output from run_sim().
 #' @param metric Performance metric to plot: TPR, FPR, FDP, etc.
 #'
-#' @return
+#' @return Invisibly returns the simulation summary data frame.
 #' @export
 
 plot_sim_results <- function(results, metric = "TPR") {
