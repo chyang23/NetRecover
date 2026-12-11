@@ -279,7 +279,7 @@ plot_network(
 
 Next, we compare the true and estimated networks:
 
-```{r}
+```{r fig.width=10, fig.height=5}
 plot_network(
   data = list(sim$A_true, fit$A_hat),
   title = c("Ground Truth", "Estimated Network")
