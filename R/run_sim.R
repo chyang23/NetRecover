@@ -65,7 +65,7 @@ run_sim <- function(n, p, lambda_seq, n_sim = 100) {
 
   metrics <- c(
     "Selected", "TP", "FP", "FN", "TN",
-    "TPR", "FPR", "FDP", "Frobenius"
+    "TPR", "FPR", "FDP"
   )
 
   summary_results <- stats::aggregate(
