@@ -15,7 +15,7 @@ eval_graph(Omega_hat, Omega_true, threshold = 1e-06)
 }
 \value{
 A data frame containing the number of selected
-edges, TP, FP, FN, TN, TPR, FPR, FDP, and Frobenius error.
+edges, TP, FP, FN, TN, TPR, FPR, FDP.
 }
 \description{
 Compare the estimated precision matrix with the true

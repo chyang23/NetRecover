@@ -2,11 +2,28 @@
 % Please edit documentation in R/NetRecover-package.R
 \docType{package}
 \name{NetRecover-package}
-\alias{NetRecover}
 \alias{NetRecover-package}
-\title{NetRecover Package}
+\title{NetRecover: Gaussian Graphical Model Estimation}
 \description{
+NetRecover provides tools for simulating Gaussian graphical models,
+estimating sparse precision matrices using Graphical LASSO,
+evaluating network recovery, and visualizing estimated networks.
+
 NetRecover Provides tools for simulating Gaussian graphical models, estimating sparse precision matrices using graphical lasso, and evaluating network recovery performance through repeated simulations. The evaluation includes computing performance metrics such as true positive rate, false positive rate, and false discovery rate, as well as visualizing estimated networks.
+}
+\details{
+The Graphical LASSO algorithm uses block coordinate descent,
+with an inner LASSO solver implemented in C++ using RcppArmadillo.
+
+Main functions:
+\itemize{
+  \item \code{simdata()}: Simulate Gaussian observations from scale-free networks.
+  \item \code{glasso_cd()}: Estimate sparse precision matrices.
+  \item \code{eval_graph()}: Evaluate network recovery performance.
+  \item \code{plot_network()}: Visualize network structures.
+  \item \code{run_sim()}: Conduct repeated simulation studies.
+  \item \code{plot_sim_results()}: Plot simulation performance metrics.
+}
 }
 \author{
 \strong{Maintainer}: Chuanhao Yang \email{ch.yang@tamu.edu}
