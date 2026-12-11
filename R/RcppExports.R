@@ -2,6 +2,6 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 lasso_cd_cpp <- function(W11, s12, lambda, inner_tol, inner_maxit) {
-    .Call('_NetRecover_lasso_cd_cpp', PACKAGE = 'NetRecover', W11, s12, lambda, inner_tol, inner_maxit)
+    .Call(`_NetRecover_lasso_cd_cpp`, W11, s12, lambda, inner_tol, inner_maxit)
 }
 
